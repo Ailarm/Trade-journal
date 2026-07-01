@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفتر ترید</title>
+<meta name="theme-color" content="#0a0d0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="دفتر ترید">
+<link rel="manifest" id="manifestLink" href="">
+<link rel="apple-touch-icon" id="appleIcon" href="">
+<link rel="icon" id="favIcon" href="">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap');
+:root{
+  --bg:#0a0d0f; --panel:#10151a; --panel2:#161c22; --line:#222b32;
+  --ink:#e7edef; --dim:#7d8a91;
+  --green:#19c37d; --green-dim:#19c37d33;
+  --red:#ef4a5a; --red-dim:#ef4a5a33;
+  --amber:#e0a72e; --amber-dim:#e0a72e33;
+  --blue:#4a9ef4;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0;}
+html,body{background:var(--bg);color:var(--ink);font-family:'Vazirmatn',sans-serif;}
+body{padding-bottom:80px;min-height:100vh;}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+/* TABS */
+.tab-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  background:var(--panel2);border-top:1px solid var(--line);
+  display:flex;padding:8px 0 env(safe-area-inset-bottom,8px);
+}
+.tab-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;color:var(--dim);font-family:'Vazirmatn';
+  font-size:11px;padding:6px 0;cursor:pointer;transition:color .15s;
+}
+.tab-btn.active{color:var(--green);}
+.tab-btn .ico{font-size:20px;}
+
+/* PAGES */
+.page{display:none;padding-bottom:8px;}
+.page.active{display:block;}
+
+/* HEADER */
+header{
+  position:sticky;top:0;z-index:10;
+  background:linear-gradient(180deg,var(--bg) 80%,transparent);
+  padding:22px 18px 10px;
+}
+.eyebrow{font-size:11px;letter-spacing:.12em;color:var(--dim);font-family:'JetBrains Mono',monospace;margin-bottom:4px;}
+h1{font-size:22px;font-weight:900;}
+h1 span{color:var(--green);}
+.streak-row{display:flex;align-items:center;gap:8px;margin-top:8px;}
+.streak-badge{
+  background:var(--amber-dim);border:1px solid var(--amber);border-radius:10px;
+  padding:4px 10px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--amber);
+}
+.streak-label{font-size:12px;color:var(--dim);}
+
+/* TAPE */
+.tape{display:flex;gap:6px;overflow-x:auto;padding:12px 18px 4px;scrollbar-width:none;}
+.tape::-webkit-scrollbar{display:none;}
+.tape-dot{
+  flex:0 0 auto;width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace;
+}
+.tape-dot.win{background:var(--green-dim);color:var(--green);border:1px solid #19c37d55;}
+.tape-dot.loss{background:var(--red-dim);color:var(--red);border:1px solid #ef4a5a55;}
+.tape-dot.be{background:#7d8a9122;color:var(--dim);border:1px solid #7d8a9144;}
+
+/* STATS GRID */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 18px;}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;}
+.stat .v{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;}
+.stat .l{font-size:10px;color:var(--dim);margin-top:4px;}
+.pos{color:var(--green);} .neg{color:var(--red);}
+
+/* SECTION */
+.sec{padding:16px 18px 8px;font-size:13px;color:var(--dim);display:flex;justify-content:space-between;align-items:center;}
+.sec b{color:var(--ink);font-weight:700;}
+
+/* BAR */
+.bar-row{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 18px 10px;}
+.bar-row .pct{font-family:'JetBrains Mono',monospace;font-weight:700;min-width:40px;text-align:left;}
+.bar{flex:1;height:8px;background:#1c2429;border-radius:6px;overflow:hidden;}
+.bar i{display:block;height:100%;border-radius:6px;}
+
+/* TRADE LIST */
+.list{padding:0 18px;}
+.trade{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;}
+.trade .mark{width:8px;height:38px;border-radius:5px;flex:0 0 auto;}
+.trade .mark.win{background:var(--green);} .trade .mark.loss{background:var(--red);} .trade .mark.be{background:var(--dim);}
+.trade .info{flex:1;}
+.trade .date{font-size:12px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+.trade .res{font-size:15px;font-weight:700;margin-top:2px;}
+.badge{font-size:11px;padding:3px 9px;border-radius:20px;font-family:'JetBrains Mono',monospace;}
+.badge.ok{background:var(--green-dim);color:var(--green);}
+.badge.no{background:var(--red-dim);color:var(--red);}
+.trade button{background:none;border:none;color:var(--dim);font-size:18px;padding:4px 6px;cursor:pointer;}
+.empty{text-align:center;padding:40px 20px;color:var(--dim);font-size:14px;line-height:2;}
+
+/* FAB */
+.fab{
+  position:fixed;bottom:72px;left:50%;transform:translateX(-50%);
+  background:var(--green);color:#04140d;border:none;border-radius:18px;
+  padding:14px 26px;font-size:15px;font-weight:700;font-family:'Vazirmatn';
+  box-shadow:0 8px 24px #19c37d44;cursor:pointer;z-index:19;white-space:nowrap;
+}
+.fab.bt{background:var(--blue);}
+
+/* CHART */
+.chart-wrap{padding:0 18px 4px;}
+.chart-canvas{width:100%;height:120px;display:block;}
+
+/* PROGRESS BARS */
+.prog-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 18px 10px;}
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.prog-row:last-child{margin-bottom:0;}
+.prog-label{font-size:13px;color:var(--dim);}
+.prog-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;}
+
+/* SCORE RING */
+.score-ring-wrap{display:flex;flex-direction:column;align-items:center;padding:16px 0 8px;}
+.score-num{font-family:'JetBrains Mono',monospace;font-size:48px;font-weight:900;line-height:1;}
+.score-label{font-size:12px;color:var(--dim);margin-top:4px;}
+.score-grade{font-size:18px;font-weight:700;margin-top:8px;}
+
+/* BACKTEST LIST */
+.bt-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;}
+.bt-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.bt-date{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim);}
+.bt-score{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;}
+.bt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.bt-stat{text-align:center;}
+.bt-stat .v{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;}
+.bt-stat .l{font-size:10px;color:var(--dim);margin-top:2px;}
+.bt-notes{font-size:12px;color:var(--dim);margin-top:10px;padding-top:10px;border-top:1px solid var(--line);}
+.bt-card button{background:none;border:none;color:var(--dim);font-size:16px;padding:2px 6px;cursor:pointer;}
+
+/* SHEET */
+.overlay{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;}
+.overlay.open{opacity:1;pointer-events:auto;}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;background:var(--panel2);
+  border-radius:22px 22px 0 0;padding:22px 18px 30px;transform:translateY(100%);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:31;border-top:1px solid var(--line);
+  overflow-y:auto;max-height:90vh;
+}
+.sheet.open{transform:translateY(0);}
+.sheet h2{font-size:17px;margin-bottom:16px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;color:var(--dim);margin-bottom:7px;}
+.seg{display:flex;gap:7px;flex-wrap:wrap;}
+.seg button{
+  flex:1;padding:12px 6px;border-radius:11px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-family:'Vazirmatn';font-size:13px;cursor:pointer;min-width:70px;
+}
+.seg button.active.win{background:var(--green-dim);border-color:var(--green);color:var(--green);}
+.seg button.active.loss{background:var(--red-dim);border-color:var(--red);color:var(--red);}
+.seg button.active.be{background:#7d8a9133;border-color:var(--dim);color:var(--ink);}
+.seg button.active.yes{background:var(--green-dim);border-color:var(--green);color:var(--green);}
+.seg button.active.no{background:var(--red-dim);border-color:var(--red);color:var(--red);}
+input[type=date],input[type=number],input[type=text],textarea{
+  width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:14px;
+}
+textarea{resize:none;height:70px;font-family:'Vazirmatn',sans-serif;font-size:14px;}
+.save-btn{width:100%;padding:14px;border:none;border-radius:13px;background:var(--green);color:#04140d;font-weight:700;font-size:15px;font-family:'Vazirmatn';margin-top:8px;cursor:pointer;}
+.save-btn.bt{background:var(--blue);color:#fff;}
+
+/* TOAST */
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-60px);background:var(--panel2);border:1px solid var(--line);padding:10px 18px;border-radius:12px;font-size:13px;transition:transform .25s;z-index:50;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* FOOTER */
+.footer{text-align:center;padding:16px 0 4px;font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+</style>
+</head>
+<body>
+
+<!-- PAGE: TRADES -->
+<div class="page active" id="page-trades">
+  <header>
+    <div class="eyebrow mono">DOW JONES · M5</div>
+    <h1>دفتر <span>ترید</span></h1>
+    <div class="streak-row">
+      <div class="streak-badge" id="streakBadge">🔥 0</div>
+      <div class="streak-label" id="streakLabel">روز پشت سر هم</div>
+    </div>
+  </header>
+  <div class="tape" id="tape"></div>
+  <div class="stats" id="stats"></div>
+  <div class="sec"><span>پایبندی به <b>قانون</b></span></div>
+  <div class="bar-row">
+    <div class="pct mono" id="rulePct">—</div>
+    <div class="bar"><i id="ruleBar" style="width:0%"></i></div>
+  </div>
+  <div class="sec"><span>تاریخچه <b>تریدها</b></span><span id="countLbl" class="mono"></span></div>
+  <div class="list" id="list"></div>
+  <div class="footer">Built by Ailar Grousi<br>AilarGarousi@gmail.com</div>
+  <button class="fab" onclick="openSheet('trade')">+ ثبت ترید جدید</button>
+</div>
+
+<!-- PAGE: PROGRESS -->
+<div class="page" id="page-progress">
+  <header>
+    <div class="eyebrow mono">PROGRESS</div>
+    <h1><span>پیشرفت</span> من</h1>
+  </header>
+  <div class="sec"><span><b>امتیاز</b> کلی</span></div>
+  <div style="padding:0 18px 0;">
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 16px;">
+      <div class="score-ring-wrap" id="overallScore">
+        <div class="score-num" id="scoreNum">—</div>
+        <div class="score-label">از ۱۰۰</div>
+        <div class="score-grade" id="scoreGrade">—</div>
+      </div>
+      <div class="prog-row">
+        <span class="prog-label">وین‌ریت واقعی</span>
+        <span class="prog-val" id="pgWinrate">—</span>
+      </div>
+      <div class="prog-row">
+        <span class="prog-label">پایبندی به قانون</span>
+        <span class="prog-val" id="pgRule">—</span>
+      </div>
+      <div class="prog-row">
+        <span class="prog-label">استریک فعلی</span>
+        <span class="prog-val" id="pgStreak">—</span>
+      </div>
+      <div class="prog-row">
+        <span class="prog-label">بک‌تست‌های ثبت‌شده</span>
+        <span class="prog-val" id="pgBtCount">—</span>
+      </div>
+    </div>
+  </div>
+  <div class="sec"><span>نمودار <b>۳۰ روز</b> اخیر</span></div>
+  <div class="chart-wrap">
+    <canvas class="chart-canvas" id="chartCanvas"></canvas>
+  </div>
+  <div class="sec"><span>توضیح رنگ‌ها</span></div>
+  <div style="padding:0 18px 16px;font-size:12px;color:var(--dim);line-height:2.2;">
+    <span style="color:var(--green)">■</span> سود &nbsp;&nbsp;
+    <span style="color:var(--red)">■</span> ضرر &nbsp;&nbsp;
+    <span style="color:var(--amber)">■</span> سر به سر &nbsp;&nbsp;
+    <span style="color:var(--dim)">□</span> روز بدون ترید
+  </div>
+</div>
+
+<!-- PAGE: BACKTEST -->
+<div class="page" id="page-bt">
+  <header>
+    <div class="eyebrow mono">BACKTEST</div>
+    <h1><span>بک‌تست</span></h1>
+  </header>
+  <div class="sec"><span>میانگین <b>امتیاز</b> بک‌تست</span></div>
+  <div style="padding:0 18px 4px;">
+    <div style="background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;">
+      <div class="score-num" id="btAvgScore" style="color:var(--blue)">—</div>
+      <div class="score-label">میانگین از ۱۰۰</div>
+    </div>
+  </div>
+  <div class="sec"><span>سشن‌های <b>ثبت‌شده</b></span><span id="btCountLbl" class="mono"></span></div>
+  <div class="list" id="btList"></div>
+  <button class="fab bt" onclick="openSheet('bt')">+ ثبت بک‌تست جدید</button>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-btn active" id="tab-trades" onclick="switchTab('trades')">
+    <span class="ico">📋</span>تریدها
+  </button>
+  <button class="tab-btn" id="tab-progress" onclick="switchTab('progress')">
+    <span class="ico">📈</span>پیشرفت
+  </button>
+  <button class="tab-btn" id="tab-bt" onclick="switchTab('bt')">
+    <span class="ico">🔬</span>بک‌تست
+  </button>
+</div>
+
+<!-- SHEETS -->
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+
+<!-- Trade sheet -->
+<div class="sheet" id="sheet-trade">
+  <h2>ثبت ترید</h2>
+  <div class="field"><label>تاریخ</label><input type="date" id="f_date"></div>
+  <div class="field">
+    <label>نتیجه</label>
+    <div class="seg" id="f_result">
+      <button data-v="win" onclick="pick('result','win')">سود ✓</button>
+      <button data-v="loss" onclick="pick('result','loss')">ضرر ✗</button>
+      <button data-v="be" onclick="pick('result','be')">سر به سر</button>
+    </div>
+  </div>
+  <div class="field"><label>مقدار (دلار)</label><input type="number" id="f_amount" placeholder="مثلا 18 یا -9" step="0.01"></div>
+  <div class="field">
+    <label>رعایت قوانین معاملاتی؟</label>
+    <div class="seg" id="f_rule">
+      <button data-v="yes" onclick="pick('rule','yes')">بله ✓</button>
+      <button data-v="no" onclick="pick('rule','no')">خیر ✗</button>
+    </div>
+  </div>
+  <button class="save-btn" onclick="saveTrade()">ذخیره ترید</button>
+</div>
+
+<!-- Backtest sheet -->
+<div class="sheet" id="sheet-bt">
+  <h2>ثبت سشن بک‌تست</h2>
+  <div class="field"><label>تاریخ سشن</label><input type="date" id="bt_date"></div>
+  <div class="field"><label>تعداد تریدهای تست‌شده</label><input type="number" id="bt_count" placeholder="مثلا ۲۰" min="1"></div>
+  <div class="field"><label>وین‌ریت بک‌تست (٪)</label><input type="number" id="bt_wr" placeholder="مثلا ۶۵" min="0" max="100"></div>
+  <div class="field"><label>میانگین ریسک به ریوارد</label><input type="number" id="bt_rr" placeholder="مثلا ۲.۱" step="0.1" min="0"></div>
+  <div class="field"><label>یادداشت (اختیاری)</label><textarea id="bt_notes" placeholder="چی یاد گرفتی؟ کجا اشتباه کردی؟"></textarea></div>
+  <button class="save-btn bt" onclick="saveBacktest()">ذخیره بک‌تست</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'trades_v2';
+const BT_KEY = 'backtests_v1';
+let trades = [], backtests = [];
+let draft = {result:null, rule:null};
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(d){
+  return new Date(d+'T00:00:00').toLocaleDateString('fa-IR',{month:'short',day:'numeric'});
+}
+
+async function loadAll(){
+  try{ const r = await window.storage.get(STORE_KEY); trades = r ? JSON.parse(r.value) : []; }catch(e){ trades=[]; }
+  try{ const r = await window.storage.get(BT_KEY); backtests = r ? JSON.parse(r.value) : []; }catch(e){ backtests=[]; }
+  renderAll();
+}
+async function persistTrades(){ try{ await window.storage.set(STORE_KEY, JSON.stringify(trades)); }catch(e){} }
+async function persistBT(){ try{ await window.storage.set(BT_KEY, JSON.stringify(backtests)); }catch(e){} }
+
+// TAB
+function switchTab(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='progress') drawChart();
+}
+
+// SHEET
+function openSheet(type){
+  if(type==='trade'){
+    document.getElementById('f_date').value = todayStr();
+    draft = {result:null, rule:null};
+    document.querySelectorAll('#sheet-trade .seg button').forEach(b=>b.classList.remove('active','win','loss','be','yes','no'));
+    document.getElementById('f_amount').value = '';
+    document.getElementById('sheet-trade').classList.add('open');
+  } else {
+    document.getElementById('bt_date').value = todayStr();
+    document.getElementById('bt_count').value = '';
+    document.getElementById('bt_wr').value = '';
+    document.getElementById('bt_rr').value = '';
+    document.getElementById('bt_notes').value = '';
+    document.getElementById('sheet-bt').classList.add('open');
+  }
+  document.getElementById('overlay').classList.add('open');
+}
+function closeSheet(){
+  document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));
+  document.getElementById('overlay').classList.remove('open');
+}
+function pick(key, val){
+  draft[key] = val;
+  const cid = key==='result' ? 'f_result' : 'f_rule';
+  document.querySelectorAll('#'+cid+' button').forEach(b=>{
+    b.classList.remove('active','win','loss','be','yes','no');
+    if(b.dataset.v===val) b.classList.add('active', val);
+  });
+}
+
+// SAVE TRADE
+async function saveTrade(){
+  const date = document.getElementById('f_date').value || todayStr();
+  const amount = parseFloat(document.getElementById('f_amount').value);
+  if(!draft.result){ showToast('نتیجه را انتخاب کنید'); return; }
+  if(!draft.rule){ showToast('رعایت قانون را مشخص کنید'); return; }
+  if(isNaN(amount)){ showToast('مقدار را وارد کنید'); return; }
+  trades.unshift({id:Date.now().toString(36), date, result:draft.result, amount, rule:draft.rule});
+  await persistTrades(); renderAll(); closeSheet(); showToast('ترید ذخیره شد ✓');
+}
+async function deleteTrade(id){
+  trades = trades.filter(t=>t.id!==id);
+  await persistTrades(); renderAll();
+}
+
+// SAVE BACKTEST
+function calcBTScore(wr, rr, count){
+  const wrScore = Math.min((wr/70)*40, 40);
+  const rrScore = Math.min((rr/2)*35, 35);
+  const volScore = Math.min((count/20)*25, 25);
+  return Math.round(wrScore + rrScore + volScore);
+}
+async function saveBacktest(){
+  const date = document.getElementById('bt_date').value || todayStr();
+  const count = parseInt(document.getElementById('bt_count').value);
+  const wr = parseFloat(document.getElementById('bt_wr').value);
+  const rr = parseFloat(document.getElementById('bt_rr').value);
+  const notes = document.getElementById('bt_notes').value.trim();
+  if(isNaN(count)||count<1){ showToast('تعداد تریدها را وارد کنید'); return; }
+  if(isNaN(wr)||wr<0||wr>100){ showToast('وین‌ریت را وارد کنید'); return; }
+  if(isNaN(rr)||rr<=0){ showToast('ریسک به ریوارد را وارد کنید'); return; }
+  const score = calcBTScore(wr, rr, count);
+  backtests.unshift({id:Date.now().toString(36), date, count, wr, rr, notes, score});
+  await persistBT(); renderAll(); closeSheet(); showToast('بک‌تست ذخیره شد ✓');
+}
+async function deleteBacktest(id){
+  backtests = backtests.filter(b=>b.id!==id);
+  await persistBT(); renderAll();
+}
+
+// STREAK
+function calcStreak(){
+  if(!trades.length) return 0;
+  const days = [...new Set(trades.map(t=>t.date))].sort().reverse();
+  let streak = 0;
+  const today = todayStr();
+  const yesterday = new Date(Date.now()-86400000).toISOString().slice(0,10);
+  if(days[0]!==today && days[0]!==yesterday) return 0;
+  let expected = days[0]===today ? today : yesterday;
+  for(let d of days){
+    if(d===expected){ streak++; const dt=new Date(expected+'T00:00:00'); dt.setDate(dt.getDate()-1); expected=dt.toISOString().slice(0,10); }
+    else break;
+  }
+  return streak;
+}
+
+// OVERALL SCORE
+function calcOverallScore(){
+  const total = trades.length;
+  if(!total) return 0;
+  const wins = trades.filter(t=>t.result==='win').length;
+  const losses = trades.filter(t=>t.result==='loss').length;
+  const wr = (wins/(wins+losses||1))*100;
+  const ruleYes = trades.filter(t=>t.rule==='yes').length;
+  const rulePct = (ruleYes/total)*100;
+  const streak = calcStreak();
+  const wrScore = Math.min((wr/70)*40, 40);
+  const ruleScore = Math.min((rulePct/80)*35, 35);
+  const streakScore = Math.min((streak/7)*15, 15);
+  const volScore = Math.min((total/30)*10, 10);
+  return Math.round(wrScore + ruleScore + streakScore + volScore);
+}
+function gradeLabel(s){
+  if(s>=85) return '🏆 عالی';
+  if(s>=70) return '✅ خوب';
+  if(s>=50) return '📊 در حال رشد';
+  if(s>=30) return '⚡ تازه‌کار';
+  return '🌱 شروع کن';
+}
+function gradeColor(s){
+  if(s>=70) return 'var(--green)';
+  if(s>=50) return 'var(--amber)';
+  return 'var(--red)';
+}
+
+// RENDER ALL
+function renderAll(){
+  renderTrades();
+  renderProgress();
+  renderBacktests();
+}
+
+function renderTrades(){
+  const total = trades.length;
+  const wins = trades.filter(t=>t.result==='win').length;
+  const losses = trades.filter(t=>t.result==='loss').length;
+  const winRate = total ? Math.round((wins/(wins+losses||1))*100) : 0;
+  const net = trades.reduce((s,t)=>s+t.amount, 0);
+  const streak = calcStreak();
+
+  document.getElementById('streakBadge').textContent = '🔥 ' + streak;
+  document.getElementById('streakLabel').textContent = streak===1 ? 'روز متوالی' : 'روز متوالی';
+
+  // tape
+  const tape = document.getElementById('tape');
+  tape.innerHTML = '';
+  trades.slice(0,20).slice().reverse().forEach(t=>{
+    const d = document.createElement('div');
+    d.className = 'tape-dot ' + t.result;
+    d.textContent = t.result==='win' ? '+' : t.result==='loss' ? '−' : '=';
+    tape.appendChild(d);
+  });
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="v ${net>=0?'pos':'neg'} mono">${net>=0?'+':''}${net.toFixed(1)}$</div><div class="l">سود/ضرر</div></div>
+    <div class="stat"><div class="v mono">${winRate}%</div><div class="l">وین‌ریت</div></div>
+    <div class="stat"><div class="v mono">${total}</div><div class="l">تریدها</div></div>
+  `;
+
+  const ruleYes = trades.filter(t=>t.rule==='yes').length;
+  const rulePct = total ? Math.round((ruleYes/total)*100) : 0;
+  document.getElementById('rulePct').textContent = total ? rulePct+'%' : '—';
+  const rb = document.getElementById('ruleBar');
+  rb.style.width = rulePct+'%';
+  rb.style.background = rulePct>=70 ? 'var(--green)' : rulePct>=40 ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('countLbl').textContent = total+' مورد';
+
+  const list = document.getElementById('list');
+  if(!total){ list.innerHTML = '<div class="empty">هنوز تریدی ثبت نشده.<br>از دکمه زیر شروع کن 👇</div>'; return; }
+  list.innerHTML = trades.map(t=>`
+    <div class="trade">
+      <div class="mark ${t.result}"></div>
+      <div class="info">
+        <div class="date mono">${fmtDate(t.date)}</div>
+        <div class="res ${t.amount>=0?'pos':'neg'} mono">${t.amount>=0?'+':''}${t.amount.toFixed(2)}$</div>
+      </div>
+      <span class="badge ${t.rule==='yes'?'ok':'no'}">${t.rule==='yes'?'قانون ✓':'قانون ✗'}</span>
+      <button onclick="deleteTrade('${t.id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+function renderProgress(){
+  const total = trades.length;
+  const wins = trades.filter(t=>t.result==='win').length;
+  const losses = trades.filter(t=>t.result==='loss').length;
+  const winRate = total ? Math.round((wins/(wins+losses||1))*100) : 0;
+  const ruleYes = trades.filter(t=>t.rule==='yes').length;
+  const rulePct = total ? Math.round((ruleYes/total)*100) : 0;
+  const streak = calcStreak();
+  const overall = calcOverallScore();
+
+  document.getElementById('scoreNum').textContent = overall;
+  document.getElementById('scoreNum').style.color = gradeColor(overall);
+  document.getElementById('scoreGrade').textContent = gradeLabel(overall);
+  document.getElementById('pgWinrate').textContent = total ? winRate+'%' : '—';
+  document.getElementById('pgRule').textContent = total ? rulePct+'%' : '—';
+  document.getElementById('pgStreak').textContent = streak + ' روز 🔥';
+  document.getElementById('pgBtCount').textContent = backtests.length + ' سشن';
+}
+
+function drawChart(){
+  const canvas = document.getElementById('chartCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const W = canvas.offsetWidth, H = canvas.offsetHeight;
+  ctx.clearRect(0,0,W,H);
+
+  const days = 30;
+  const cellW = W / days;
+  const cellH = H - 16;
+
+  for(let i=0;i<days;i++){
+    const dt = new Date(Date.now() - (days-1-i)*86400000).toISOString().slice(0,10);
+    const dayTrades = trades.filter(t=>t.date===dt);
+    const x = i * cellW + cellW*0.1;
+    const w = cellW * 0.8;
+    const r = 4;
+
+    if(!dayTrades.length){
+      ctx.fillStyle = '#222b32';
+      roundRect(ctx, x, H/2 - 6, w, 12, r);
+      ctx.fill();
+      continue;
+    }
+    const wins = dayTrades.filter(t=>t.result==='win').length;
+    const losses = dayTrades.filter(t=>t.result==='loss').length;
+    const bes = dayTrades.filter(t=>t.result==='be').length;
+    const total = dayTrades.length;
+    let y = 4;
+    if(wins){ const h=Math.max((wins/total)*cellH,8); ctx.fillStyle='#19c37d'; roundRect(ctx,x,y,w,h,r); ctx.fill(); y+=h+2; }
+    if(losses){ const h=Math.max((losses/total)*cellH,8); ctx.fillStyle='#ef4a5a'; roundRect(ctx,x,y,w,h,r); ctx.fill(); y+=h+2; }
+    if(bes){ const h=Math.max((bes/total)*cellH,8); ctx.fillStyle='#e0a72e'; roundRect(ctx,x,y,w,h,r); ctx.fill(); }
+  }
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+function renderBacktests(){
+  const total = backtests.length;
+  document.getElementById('btCountLbl').textContent = total+' سشن';
+  const avg = total ? Math.round(backtests.reduce((s,b)=>s+b.score,0)/total) : 0;
+  const el = document.getElementById('btAvgScore');
+  el.textContent = total ? avg : '—';
+  el.style.color = total ? gradeColor(avg) : 'var(--dim)';
+
+  const list = document.getElementById('btList');
+  if(!total){ list.innerHTML = '<div class="empty">هنوز بک‌تستی ثبت نشده.<br>از دکمه زیر اضافه کن 👇</div>'; return; }
+  list.innerHTML = backtests.map(b=>`
+    <div class="bt-card">
+      <div class="bt-top">
+        <span class="bt-date mono">${fmtDate(b.date)}</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="bt-score" style="color:${gradeColor(b.score)}">${b.score}/100</span>
+          <button onclick="deleteBacktest('${b.id}')">✕</button>
+        </div>
+      </div>
+      <div class="bt-grid">
+        <div class="bt-stat"><div class="v mono">${b.wr}%</div><div class="l">وین‌ریت</div></div>
+        <div class="bt-stat"><div class="v mono">${b.rr}</div><div class="l">R:R</div></div>
+        <div class="bt-stat"><div class="v mono">${b.count}</div><div class="l">تریدهای تست</div></div>
+      </div>
+      ${b.notes ? `<div class="bt-notes">${b.notes}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+loadAll();
+window.addEventListener('resize', ()=>{ if(document.getElementById('page-progress').classList.contains('active')) drawChart(); });
+
+// PWA
+const ICON192_B64 = "iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEBUlEQVR4nO3dP44TSRjG4ZrVJouE5l6EewVyDkO+V9iQexFtukFJrQYbAfN2fVVlP0+ESKb//PxV2bSHl3fvXxu81R+zD4C9CYiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICI/Dn7AH7J65dPsw9hjq8fPs8+hJ94WfarzU8bzY+sGdNyAd3t5r+//6k/khX89e/H279cqqRVArrt5mmj+ZHbmFYoaYmAzvXo5qfOJU1vaHJA0nmzRTKaGdBRj3Te7MhoVkNzApLOtSZmNOGDRPVc7riS9Z99VAeknkFmNVS6hPVzk85QfTkrW8vqJpB6avQrXDaHigJST6XKhioC8q9asxRc+bolzPipVHa1hwdk8ZqlZiEbG5B65ipoyBOJRAYGZPysYPQQGhWQd16rGXRHxi5hxs8Kht4FeyAiQwKy+1nNuJ2QCUREQESuD8j6taZBq5gJRGSPrzbXu/uNPmP1lglE5OKAbIBWNmIbZAIRERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEXmcZ6LvPsW88o94jOc2HyGggnRG6Ie9e0bbL2Gb1nPY/fj3Dmj3q99tfRZ7B8R0Gwe09Qv3O/uey8YBsQIBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARARHZOKDdf0X32b7nsnFArGDvgPZ94Z5tfRZ7B9Q2v/pt/+N/hP9spd+D7X5X9+7pdI8QUHft/bib42Pc8mttv4Qxl4CICIiIgIgIiIiAiAiIiICICIiIgIgIiIiAiAiIiICICIiIgIgIiMjFAX398Llt+HTpk+j3pd+jqzzOI63X8vTqL7KEEREQkesDsg1a04gNUDOBCAmIyJCArGKrGbR+NROI0NiADKEVDL0LowIaMS1JDLojAyeQndAKxu1+OnsgImMDMoTmGj1+WsEE0tAsBfW0yiVMQ5XKrnZFQN6RzVJw5YsmkIWsUs3i1dUtYRqqUVlPa+3l3fvXmp/UvX751P/gkb/LHS/Oyj1D9edAx7kZRdeaUk+b8kGihi43q55Wv4SdWc5yE9PpZgbUTg01Gf2m8/ye+EHJ5IA6Gf2WRdLplgiofdtQp6Tv3G4Zp9fT1gnocFtSe+KY7r7PWKGbw3IBHe6W9MyW6uawbkBnTxvTmtGc7REQy/JEIhEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARAREREBEBEREQEQERERARARH5Hw7TFx658s8uAAAAAElFTkSuQmCC";
+const ICON512_B64 = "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";
+const manifestObj = {name:"دفتر ترید",short_name:"دفتر ترید",start_url:".",display:"standalone",background_color:"#0a0d0f",theme_color:"#0a0d0f",orientation:"portrait",icons:[{src:"data:image/png;base64,"+ICON192_B64,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:"data:image/png;base64,"+ICON512_B64,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
+const mb = new Blob([JSON.stringify(manifestObj)],{type:"application/manifest+json"});
+document.getElementById('manifestLink').href = URL.createObjectURL(mb);
+document.getElementById('appleIcon').href = "data:image/png;base64,"+ICON192_B64;
+document.getElementById('favIcon').href = "data:image/png;base64,"+ICON192_B64;
+if('serviceWorker' in navigator){const swCode=`const C='tj-v2';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>self.clients.claim());self.addEventListener('fetch',e=>{e.respondWith(caches.open(C).then(cache=>cache.match(e.request).then(cached=>{const fp=fetch(e.request).then(res=>{if(e.request.method==='GET'&&res.ok)cache.put(e.request,res.clone());return res;}).catch(()=>cached);return cached||fp;})));});`;const sb=new Blob([swCode],{type:'application/javascript'});navigator.serviceWorker.register(URL.createObjectURL(sb)).catch(()=>{});}
+</script>
+</body>
+</html>
